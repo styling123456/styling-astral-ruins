@@ -33,7 +33,8 @@ export class Panels {
       e.preventDefault();
       this.close();
     });
-    this.dialog.addEventListener('click', (e) => {
+    // A touch can open the dialog on pointerdown. Its release then lands on the backdrop.
+    this.dialog.addEventListener('pointerdown', (e) => {
       if (e.target === this.dialog) this.close();
     });
     this.content.addEventListener('click', (e) => {
