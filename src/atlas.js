@@ -84,4 +84,5 @@ export const BRIDGES = [
   { from: [0, -15], to: [0, -44], width: 4.8 },
   { from: [10, 34], to: [21, 34], width: 5 },
 ];
-export const MAP_BOUNDS = { xMin: -68, xMax: 68, zMin: -65, zMax: 58 };
+// Include the entire playable canyon, with room for the player marker at its rim.
+export const MAP_BOUNDS = { xMin: -111, xMax: 111, zMin: -114, zMax: 101 };
