@@ -359,3 +359,34 @@ for (const [width, height] of [
     }
   );
 }
+
+test('releasing mobile interaction keeps the race panel open, and the map includes the canyon rim', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+    baseURL,
+  });
+  const page = await context.newPage();
+  await page.addInitScript(({ key, p }) => localStorage.setItem(key, JSON.stringify(p)), {
+    key: SAVE_KEY,
+    p: { ...freshProgress(), safe: SITES.race.pos },
+  });
+  await openGame(page);
+  await page.locator('[data-action="interact"]').tap();
+  await expect(page.locator('[data-choice="race-start"]')).toBeVisible();
+  await page.locator('#panel-close').tap();
+  await page.locator('#minimap').tap();
+  const bounds = await page.locator('.map-paper svg').evaluate((svg) => {
+    const { x, y, width, height } = svg.viewBox.baseVal;
+    return { west: x, east: x + width, north: y, south: y + height };
+  });
+  expect(bounds.west).toBeLessThan(-105);
+  expect(bounds.east).toBeGreaterThan(105);
+  expect(bounds.north).toBeLessThan(-108);
+  expect(bounds.south).toBeGreaterThan(95);
+  await context.close();
+});
